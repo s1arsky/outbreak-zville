@@ -211,19 +211,18 @@ def family_gen(random_family):
 
         while True:
             name = input('Type family member name or enter to finish:  ')
-            if name:
-                familyChar.append(name.title())
+            if not name:
+                if not familyChar:
+                    print('Must be at least one name.')
+                    continue
+                else:  # minimum one name and user hit enter
+                    break
 
-            elif not name and not familyChar:
-                print('Must be at least one name.')
-                continue
-
-            elif len(name) > 20:
+            if len(name) > 20:
                 print('Name too large. Use no more than 20 characters.')
                 continue
 
-            else:  # minimum one name and user hit enter
-                break
+            familyChar.append(name.title())
 
     elif random_family:  # family size 1 - 8 , most likely  3-6 family , other ranges less likely
         k100_roll = random.randint(1, 100)
@@ -322,6 +321,12 @@ def fight(grid, zombies, population, pulped, rounds_passed, sim_speed):
                             break  # why it breaks ? Because infected tile found his victim healthy tile
                     except IndexError:  # in case searched coord is of out of range, except ignores error
                         pass
+
+    # GUARD: sealed infection (no healthy tile adjacent to any infected tile)
+    # has no victims to attack - dividing by zero below would crash the game.
+    if not grid_attacked:
+        print('The infection is sealed off - no victims left within reach.')
+        return grid, zombies, population, pulped, rounds_passed, 'sealed'
 
     # REMOVING ATTACKED TILES IF NOT ENOUGH ZOMBIES - to maintain siege needed 1 + (3 * per extra cell)
     zombies_needed_for_siege = 1 + (3 * len(grid_attacked))
@@ -437,7 +442,7 @@ def fight(grid, zombies, population, pulped, rounds_passed, sim_speed):
         if zombies < 1:  # new game condition
             print('\nZombies has been stopped. Humanity is saved')
             family_cache = 'humans_won'
-            return '', '', '', '', '', family_cache  # empty values matching expected return
+            return grid, zombies, population, pulped, rounds_passed + rounds_count, family_cache
 
     # ADDING NEW INFECTED TILES
     # rule of thumb total infected tiles = population_removed / 4 | (pulped + zombies) / 4

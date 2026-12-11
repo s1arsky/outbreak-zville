@@ -79,8 +79,8 @@ while True:
         village_name = saved_village[0]
         village_pop = saved_village[1]
         real_time = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-
-    real_time = None
+    else:
+        real_time = None  # random village: village_gen() sets a fresh timestamp
 
     intro_family, spam = zville.family_gen(True)
     initial_wave = len(intro_family)
@@ -305,7 +305,7 @@ while True:
             grid_data, current_zombies, current_pop, pulped_body, round_count, family_cache = \
                 zville.fight(grid_data, current_zombies, current_pop, pulped_body, round_count,
                              sim_speed)
-            if family_cache == 'humans_won':  # check for end game condition
+            if family_cache in ('humans_won', 'sealed'):  # check for end game condition
                 break
 
             # after each fight draw new grid data
